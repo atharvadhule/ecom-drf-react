@@ -74,7 +74,7 @@ function Header() {
           key={location.search}
           className="order-4 flex w-full items-center rounded-full border border-[#e1e5df] bg-[#f7f8f6] px-4 py-2.5 transition focus-within:border-[#9eaaa0] focus-within:bg-white lg:order-3 lg:w-full lg:max-w-sm"
         >
-          <svg
+          {/* <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
@@ -82,7 +82,7 @@ function Header() {
           >
             <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7" />
             <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          </svg>
+          </svg> */}
           <input
             type="search"
             name="q"

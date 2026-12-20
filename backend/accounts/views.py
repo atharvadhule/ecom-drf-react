@@ -1,5 +1,8 @@
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from .serializers import RegisterSerializer
@@ -38,7 +41,6 @@ class CustomRefreshView(APIView):
 
     def post(self, request):
         refresh_token = request.COOKIES.get("refresh_token")
-        print("REFRESH COOKIE:", refresh_token)
         if not refresh_token:
             return Response(
                 {"error": "Refresh token not found."},
@@ -50,9 +52,23 @@ class CustomRefreshView(APIView):
         )
 
         if serializer.is_valid():
-            return Response({
+            response = Response({
                 "access": serializer.validated_data["access"]
             })
+
+            rotated_refresh = serializer.validated_data.get("refresh")
+            if rotated_refresh:
+                response.set_cookie(
+                    key="refresh_token",
+                    value=str(rotated_refresh),
+                    httponly=True,
+                    secure=False,
+                    samesite="Lax",
+                    max_age=86400,
+                    path="/api/auth/",
+                )
+
+            return response
 
         return Response(
             {"error": "Invalid or expired refresh token."},
@@ -96,14 +112,25 @@ class CurrentUserView(APIView):
 
 class LogoutView(APIView):
     permission_classes = [AllowAny]
+
     def post(self, request):
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if refresh_token:
+            try:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            except TokenError:
+                pass
+
         response = Response(
-            {"message": "Logged out successfully."},
-            status=status.HTTP_200_OK
+            {"message": "Logged out successfully."}
         )
+
         response.delete_cookie(
-            key="refresh_token",
+            "refresh_token",
             path="/api/auth/",
             samesite="Lax"
         )
+
         return response
