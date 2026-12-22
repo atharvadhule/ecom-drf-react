@@ -2,7 +2,7 @@
 import { createContext, useContext, useState } from "react";
 
 // 1. Create the context
-const CartContext = createContext(null);
+const CartContext = createContext(null);    
 
 // 2. Create the Provider component
 export function CartProvider({ children }) {
