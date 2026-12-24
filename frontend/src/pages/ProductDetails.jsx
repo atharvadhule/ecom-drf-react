@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import Header from "./Header";
+import { useCart } from "../context/CartContext";
 import "../css/ProductDetails.css";
 
 function ProductDetails() {
@@ -9,6 +10,9 @@ function ProductDetails() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [cartFeedback, setCartFeedback] = useState("");
+  const { addToCart, operationLoading } = useCart();
 
   useEffect(() => {
 
@@ -50,6 +54,25 @@ function ProductDetails() {
     return () => {
       setProduct(null);};
   }, [id]);
+
+  async function handleAddToCart() {
+    if (adding || operationLoading) return;
+
+    setAdding(true);
+    setCartFeedback("");
+    try {
+      await addToCart(product.id, 1);
+      setCartFeedback(`${product.name} was added to your cart.`);
+    } catch (requestError) {
+      setCartFeedback(
+        requestError.response?.status === 401
+          ? "Please log in to add items to your cart."
+          : requestError.response?.data?.error || "Could not add that item to your cart."
+      );
+    } finally {
+      setAdding(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -145,6 +168,17 @@ function ProductDetails() {
                 </div>
               )}
             </dl>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={adding || operationLoading || product.stock === 0}
+              className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-[#294438] px-5 text-sm font-semibold text-white transition hover:bg-[#1f352a] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {adding ? "Adding..." : product.stock === 0 ? "Out of stock" : "Add to cart"}
+            </button>
+            {cartFeedback && (
+              <p className="mt-3 text-sm text-[#53665a]" role="status">{cartFeedback}</p>
+            )}
             <Link className="detail-shop-link" to="/cart">
               Explore your cart <span aria-hidden="true">→</span>
             </Link>

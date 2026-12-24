@@ -58,11 +58,9 @@ api.interceptors.response.use(
 
             return api.post("auth/refresh/")
                 .then((response) => {
-                    const newToken = response.data.access;
-
+                    const newToken = response.data.access;  
                     setAuthToken(newToken);
                     onTokenRefresh?.(newToken);
-
                     error.config.headers.Authorization =
                         `Bearer ${newToken}`;
 

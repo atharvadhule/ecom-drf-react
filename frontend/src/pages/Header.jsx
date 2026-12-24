@@ -1,12 +1,18 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import { setAuthToken } from "../api/axios";
 
 
 function Header() {
   const { user , setUser , logout , setAccessToken } = useAuth();
+  const { cart } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
+  const cartCount = (cart.items ?? []).reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0,
+  );
 
   function handleLogout(event) {
     event.preventDefault();
@@ -118,6 +124,11 @@ function Header() {
             <circle cx="18" cy="20" r="1.2" fill="currentColor" />
           </svg>
           <span className="hidden sm:inline">Cart</span>
+          {cartCount > 0 && (
+            <span className="flex min-w-5 items-center justify-center rounded-full bg-[#294438] px-1.5 py-0.5 text-xs leading-none text-white">
+              {cartCount}
+            </span>
+          )}
         </Link>
       </div>
     </header>

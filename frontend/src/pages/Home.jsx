@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import Header from "./Header";
+import { useCart } from "../context/CartContext";
 import "../css/Home.css";
 
 function Home() {
@@ -9,6 +10,9 @@ function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cartFeedback, setCartFeedback] = useState("");
+  const [submittingProductId, setSubmittingProductId] = useState(null);
+  const { addToCart, operationLoading } = useCart();
   const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
   const visibleProducts = products.filter((product) =>
     [product.name, product.category, product.description]
@@ -34,6 +38,25 @@ function Home() {
 
     fetchProducts();
   }, []);
+
+  async function handleAddToCart(product) {
+    if (submittingProductId !== null || operationLoading) return;
+
+    setSubmittingProductId(product.id);
+    setCartFeedback("");
+    try {
+      await addToCart(product.id, 1);
+      setCartFeedback(`${product.name} was added to your cart.`);
+    } catch (requestError) {
+      setCartFeedback(
+        requestError.response?.status === 401
+          ? "Please log in to add items to your cart."
+          : requestError.response?.data?.error || "Could not add that item to your cart."
+      );
+    } finally {
+      setSubmittingProductId(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -148,10 +171,21 @@ function Home() {
                       View details <span aria-hidden="true">→</span>
                     </Link>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    disabled={operationLoading || submittingProductId !== null || product.stock === 0}
+                    className="mt-4 w-full rounded-full bg-[#294438] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1f352a] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submittingProductId === product.id ? "Adding..." : product.stock === 0 ? "Out of stock" : "Add to cart"}
+                  </button>
                 </div>
               </article>
             ))}
           </section>
+        )}
+        {cartFeedback && (
+          <p className="mt-5 text-center text-sm text-[#53665a]" role="status">{cartFeedback}</p>
         )}
       </main>
     </div>
