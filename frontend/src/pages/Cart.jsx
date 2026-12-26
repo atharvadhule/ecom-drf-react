@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
 import { useCart } from "../context/CartContext";
 
@@ -10,15 +10,14 @@ const currency = new Intl.NumberFormat("en-US", {
 
 function Cart() {
   const { cart, loading, operationLoading, error, updateQuantity, removeFromCart } = useCart();
+  const navigate = useNavigate();
   const [actionError, setActionError] = useState("");
-  const [checkoutMessage, setCheckoutMessage] = useState("");
   const items = cart.items ?? [];
   const itemCount = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   const subtotal = Number(cart.subtotal || 0);
 
   async function changeQuantity(item, amount) {
     setActionError("");
-    setCheckoutMessage("");
     try {
       await updateQuantity(item.id, Number(item.quantity) + amount);
     } catch {
@@ -28,7 +27,6 @@ function Cart() {
 
   async function removeProduct(item) {
     setActionError("");
-    setCheckoutMessage("");
     try {
       await removeFromCart(item.id);
     } catch {
@@ -118,12 +116,12 @@ function Cart() {
               </div>
               <button
                 type="button"
-                onClick={() => setCheckoutMessage("Checkout is not connected yet.")}
-                className="mt-5 w-full rounded-full bg-[#294438] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1f352a]"
+                onClick={() => navigate("/checkout")}
+                disabled={items.length === 0}
+                className="mt-5 w-full rounded-full bg-[#294438] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1f352a] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Continue to checkout
               </button>
-              {checkoutMessage && <p className="mt-3 text-center text-xs leading-5 text-[#758078]">{checkoutMessage}</p>}
             </aside>
           </div>
         ) : null}
