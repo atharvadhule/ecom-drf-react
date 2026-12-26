@@ -35,7 +35,7 @@ class CartSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "items",
-            "subtotal",
+            "subtotal",  
         )
 
     def get_subtotal(self, obj):

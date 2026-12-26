@@ -4,7 +4,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F
 from cart.models import Cart
+from products.models import Product
 from .models import Order, OrderItem
 from .serializers import CheckoutSerializer, OrderSerializer
 
@@ -65,37 +69,58 @@ class CheckoutView(APIView):
             subtotal += item_subtotal
 
         shipping = serializer.validated_data
+        unique_products_count = cart.items.count()
 
-        order = Order.objects.create(
-            user=request.user,
-            subtotal=subtotal,
-            total=subtotal,
-            shipping_name=shipping["shipping_name"],
-            shipping_phone=shipping["shipping_phone"],
-            shipping_address=shipping["shipping_address"],
-            city=shipping["city"],
-            state=shipping["state"],
-            postal_code=shipping["postal_code"],
-        )
-
-        for cart_item in cart_items:
-            product = cart_item.product
-            price = product.price
-            line_total = Decimal(cart_item.quantity) * price
-
-            OrderItem.objects.create(
-                order=order,
-                product=product,
-                product_name=product.name,
-                quantity=cart_item.quantity,
-                price=price,
-                line_total=line_total,
+        with transaction.atomic():
+            order = Order.objects.create(
+                user=request.user,
+                subtotal=subtotal,
+                total=subtotal,
+                shipping_name=shipping["shipping_name"],
+                shipping_phone=shipping["shipping_phone"],
+                shipping_address=shipping["shipping_address"],
+                city=shipping["city"],
+                state=shipping["state"],
+                postal_code=shipping["postal_code"],
             )
+
+            for cart_item in cart_items:
+                product = cart_item.product
+                price = product.price
+                line_total = Decimal(cart_item.quantity) * price
+
+                OrderItem.objects.create(
+                    order=order,
+                    product=product,
+                    product_name=product.name,
+                    quantity=cart_item.quantity,
+                    price=price,
+                    line_total=line_total,
+                )
+
+            for cart_item in cart_items:
+                updated = Product.objects.filter(
+                    pk=cart_item.product.pk,
+                    stock__gte=cart_item.quantity,
+                ).update(stock=F("stock") - cart_item.quantity)
+
+                if updated == 0:
+                    raise ValidationError(
+                        {
+                            "error": (
+                                f"Stock for {cart_item.product.name} changed and "
+                                "is no longer sufficient."
+                            )
+                        }
+                    )
+
+            cart.items.all().delete()
 
         return Response(
             {
                 "message": "Checkout successful.",
-                "cart_item_count": cart.items.count(),
+                "order": OrderSerializer(order).data,
+                "unique_products_count": unique_products_count,
             },
-            status=status.HTTP_200_OK,
+            status=status.HTTP_201_CREATED,
         )
