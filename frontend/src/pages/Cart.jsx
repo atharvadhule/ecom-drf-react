@@ -1,19 +1,34 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
+import Footer from "../components/Footer";
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  Notice,
+  PageHeader,
+  Surface,
+} from "../components/ui";
+import { formatCurrency } from "../components/uiUtils";
 import { useCart } from "../context/CartContext";
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 function Cart() {
-  const { cart, loading, operationLoading, error, updateQuantity, removeFromCart } = useCart();
+  const {
+    cart,
+    loading,
+    operationLoading,
+    error,
+    updateQuantity,
+    removeFromCart,
+  } = useCart();
   const navigate = useNavigate();
   const [actionError, setActionError] = useState("");
   const items = cart.items ?? [];
-  const itemCount = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const itemCount = items.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0,
+  );
   const subtotal = Number(cart.subtotal || 0);
 
   async function changeQuantity(item, amount) {
@@ -35,97 +50,166 @@ function Cart() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f7f4] text-[#1f2925]">
+    <div className="flex min-h-screen flex-col bg-[#f7f8fa] text-[#252b33]">
       <Header />
 
-      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#758078]">Your selection</p>
-            <h1 className="m-0 text-3xl font-semibold tracking-tight text-[#1f2925] sm:text-4xl">Shopping cart</h1>
-          </div>
-          <p className="text-sm text-[#68746d]">{itemCount} {itemCount === 1 ? "item" : "items"}</p>
-        </div>
+      <main className="container-page flex-1 py-10 sm:py-14">
+        <PageHeader
+          title="Shopping cart"
+          meta={
+            <span className="tabular">
+              {itemCount} {itemCount === 1 ? "item" : "items"}
+            </span>
+          }
+        />
 
         {(loading || operationLoading) && (
-          <p className="mb-5 rounded-2xl border border-[#e7e8e3] bg-white px-5 py-4 text-sm text-[#68746d]" role="status">
+          <Notice className="mb-6">
             {loading ? "Loading your cart..." : "Updating your cart..."}
-          </p>
+          </Notice>
         )}
+
         {(error || actionError) && (
-          <p className="mb-5 rounded-2xl border border-[#edcdc7] bg-[#fff7f5] px-5 py-4 text-sm text-[#8b6258]" role="alert">
+          <Notice tone="error" className="mb-6">
             {actionError || error}
-          </p>
+          </Notice>
         )}
 
         {items.length === 0 && !loading ? (
-          <section className="rounded-3xl border border-[#e7e8e3] bg-white px-6 py-16 text-center shadow-sm sm:py-20">
-            <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[#f0f3ef] text-2xl text-[#53665a]">0</div>
-            <h2 className="mb-2 text-xl font-semibold text-[#1f2925]">Your cart is empty</h2>
-            <p className="mx-auto mb-7 max-w-sm text-sm leading-6 text-[#758078]">Looks like you have not found your next favorite yet.</p>
-            <Link to="/" className="inline-flex rounded-full bg-[#294438] px-6 py-3 text-sm font-semibold text-white no-underline transition hover:bg-[#1f352a]">
-              Explore the collection
-            </Link>
-          </section>
+          <EmptyState
+            title="Your cart is empty"
+            description="Looks like you have not found your next piece yet."
+            action={
+              <ButtonLink to="/">Explore the collection</ButtonLink>
+            }
+          />
         ) : items.length > 0 ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
-            <section aria-label="Cart items" className="overflow-hidden rounded-3xl border border-[#e7e8e3] bg-white shadow-sm">
-              <div className="hidden grid-cols-[minmax(0,1fr)_120px_110px] gap-4 border-b border-[#eceee9] px-6 py-4 text-xs font-bold uppercase tracking-[0.14em] text-[#89928b] sm:grid">
-                <span>Product</span>
-                <span className="text-center">Quantity</span>
-                <span className="text-right">Total</span>
-              </div>
+          <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section aria-label="Cart items">
+              <Surface className="overflow-hidden">
+                <div className="hidden grid-cols-[minmax(0,1fr)_128px_100px] gap-5 border-b border-[#dce3ea] bg-[#f7f8fa] px-6 py-3 text-[12px] font-medium text-[#5f6770] sm:grid">
+                  <span>Product</span>
+                  <span className="text-center">Quantity</span>
+                  <span className="text-right">Total</span>
+                </div>
 
-              <ul className="m-0 list-none divide-y divide-[#eceee9] p-0">
-                {items.map((item) => {
-                  const product = item.product;
-                  return (
-                    <li key={item.id} className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_120px_110px] sm:items-center sm:gap-5 sm:px-6 sm:py-6">
-                      <div className="min-w-0 sm:pr-2">
-                        <p className="mb-1 truncate font-semibold text-[#26332c]">{product.name}</p>
-                        <p className="mt-2 text-sm font-medium text-[#44554a]">{currency.format(Number(product.price))}</p>
+                <ul className="m-0 list-none divide-y divide-[#dce3ea] p-0">
+                  {items.map((item) => {
+                    const product = item.product;
+                    return (
+                      <li
+                        key={item.id}
+                        className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_128px_100px] sm:items-center sm:gap-5 sm:px-6 sm:py-5"
+                      >
+                        <div className="flex min-w-0 items-start gap-4">
+                          <Link
+                            to={`/products/${product.id}`}
+                            className="block h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-[#dce3ea] bg-[#f7f8fa] no-underline"
+                          >
+                            {product.image ? (
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-[11px] font-semibold tracking-[0.12em] text-[#78818b]">
+                                AU
+                              </div>
+                            )}
+                          </Link>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-3 sm:hidden">
-                          <QuantityControl item={item} disabled={operationLoading} onChange={changeQuantity} />
-                          <span className="font-semibold text-[#26332c]">{currency.format(Number(item.line_total))}</span>
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              to={`/products/${product.id}`}
+                              className="block truncate text-[15px] font-semibold text-[#252b33] no-underline transition-colors hover:text-[#2563eb]"
+                            >
+                              {product.name}
+                            </Link>
+                            <p className="tabular mt-1 text-[13px] text-[#5f6770]">
+                              {formatCurrency(product.price)}
+                            </p>
+
+                            <div className="mt-3.5 flex flex-wrap items-center gap-4 sm:hidden">
+                              <QuantityControl
+                                item={item}
+                                disabled={operationLoading}
+                                onChange={changeQuantity}
+                              />
+                              <span className="tabular text-[14px] font-semibold text-[#252b33]">
+                                {formatCurrency(item.line_total)}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => removeProduct(item)}
+                              disabled={operationLoading}
+                              aria-label={`Remove ${product.name} from cart`}
+                              className="mt-3 bg-transparent p-0 text-[13px] font-medium text-[#9b3b35] underline-offset-4 transition-colors hover:underline disabled:opacity-50"
+                            >
+                              Remove
+                            </button>
+                          </div>
                         </div>
 
-                        <button type="button" onClick={() => removeProduct(item)} disabled={operationLoading} className="mt-3 rounded text-xs font-semibold text-[#8b6258] underline-offset-4 hover:text-[#713e33] hover:underline disabled:opacity-50" aria-label={`Remove ${product.name} from cart`}>
-                          Remove
-                        </button>
-                      </div>
+                        <div className="hidden justify-center sm:flex">
+                          <QuantityControl
+                            item={item}
+                            disabled={operationLoading}
+                            onChange={changeQuantity}
+                          />
+                        </div>
 
-                      <div className="hidden justify-center sm:flex">
-                        <QuantityControl item={item} disabled={operationLoading} onChange={changeQuantity} />
-                      </div>
+                        <p className="tabular hidden text-right text-[14px] font-semibold text-[#252b33] sm:block">
+                          {formatCurrency(item.line_total)}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Surface>
 
-                      <p className="hidden text-right font-semibold text-[#26332c] sm:block">{currency.format(Number(item.line_total))}</p>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="mt-5">
+                <Link
+                  to="/#products"
+                  className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5f6770] no-underline transition-colors hover:text-[#2563eb]"
+                >
+                  <span aria-hidden="true">&larr;</span>
+                  <span>Continue shopping</span>
+                </Link>
+              </div>
             </section>
 
-            <aside className="rounded-3xl border border-[#e7e8e3] bg-white p-5 shadow-sm sm:p-7">
-              <h2 className="mb-6 text-lg font-semibold text-[#26332c]">Order summary</h2>
-              <div className="border-b border-[#eceee9] pb-5 text-sm">
-                <div className="flex justify-between gap-4 text-[#68746d]">
-                  <span>Subtotal</span>
-                  <span className="font-medium text-[#26332c]">{currency.format(subtotal)}</span>
+            <Surface elevated className="p-6 lg:sticky lg:top-24">
+              <h2 className="m-0 text-[18px] font-semibold tracking-[-0.015em] text-[#252b33]">
+                Order summary
+              </h2>
+
+              <div className="mt-5 border-t border-[#dce3ea] pt-4 text-[14px]">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-[#5f6770]">Subtotal</span>
+                  <span className="tabular text-[16px] font-semibold text-[#252b33]">
+                    {formatCurrency(subtotal)}
+                  </span>
                 </div>
               </div>
-              <button
-                type="button"
+
+              <Button
+                size="lg"
+                fullWidth
                 onClick={() => navigate("/checkout")}
                 disabled={items.length === 0}
-                className="mt-5 w-full rounded-full bg-[#294438] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1f352a] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-6"
               >
-                Continue to checkout
-              </button>
-            </aside>
+                Proceed to checkout
+              </Button>
+            </Surface>
           </div>
         ) : null}
       </main>
+
+      <Footer />
     </div>
   );
 }
@@ -133,10 +217,31 @@ function Cart() {
 function QuantityControl({ item, disabled, onChange }) {
   const quantity = Number(item.quantity);
   return (
-    <div className="inline-flex items-center rounded-full border border-[#e1e5df] bg-white" aria-label={`Quantity for ${item.product.name}`}>
-      <button type="button" onClick={() => onChange(item, -1)} disabled={disabled || quantity <= 1} className="flex size-9 items-center justify-center rounded-full text-lg text-[#53635a] transition hover:bg-[#f1f3ef] disabled:cursor-not-allowed disabled:opacity-40" aria-label={`Decrease ${item.product.name} quantity`}>−</button>
-      <span className="min-w-8 text-center text-sm font-semibold text-[#26332c]">{quantity}</span>
-      <button type="button" onClick={() => onChange(item, 1)} disabled={disabled} className="flex size-9 items-center justify-center rounded-full text-lg text-[#53635a] transition hover:bg-[#f1f3ef] disabled:cursor-not-allowed disabled:opacity-40" aria-label={`Increase ${item.product.name} quantity`}>+</button>
+    <div
+      className="inline-flex h-9 items-center overflow-hidden rounded-xl border border-[#dce3ea] bg-white"
+      aria-label={`Quantity for ${item.product.name}`}
+    >
+      <button
+        type="button"
+        onClick={() => onChange(item, -1)}
+        disabled={disabled || quantity <= 1}
+        aria-label={`Decrease ${item.product.name} quantity`}
+        className="flex h-full w-9 items-center justify-center text-[15px] text-[#5f6770] transition-colors hover:bg-[#f7f8fa] hover:text-[#252b33] disabled:opacity-35"
+      >
+        &minus;
+      </button>
+      <span className="tabular min-w-8 text-center text-[13px] font-medium text-[#252b33]">
+        {quantity}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(item, 1)}
+        disabled={disabled}
+        aria-label={`Increase ${item.product.name} quantity`}
+        className="flex h-full w-9 items-center justify-center text-[15px] text-[#5f6770] transition-colors hover:bg-[#f7f8fa] hover:text-[#252b33] disabled:opacity-35"
+      >
+        +
+      </button>
     </div>
   );
 }

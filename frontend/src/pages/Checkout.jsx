@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
+import Footer from "../components/Footer";
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  Notice,
+  PageHeader,
+  Surface,
+} from "../components/ui";
+import { fieldInputClasses, formatCurrency } from "../components/uiUtils";
 import { useCart } from "../context/CartContext";
 import api from "../api/axios";
-
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 const EMPTY_FORM = {
   shipping_name: "",
@@ -53,7 +58,7 @@ function Checkout() {
     });
 
     const phone = form.shipping_phone.trim();
-    const allowedPhoneCharacters = /^[+\d()[\].\s-]+$/;
+    const allowedPhoneCharacters = /^[+\d()[\].\s-]+/;
     const digitCount = (phone.match(/\d/g) || []).length;
 
     if (
@@ -112,8 +117,8 @@ function Checkout() {
         const fieldMessage = Object.entries(data)
           .flatMap(([field, value]) => {
             const messages = Array.isArray(value) ? value : [value];
-            return messages.map((text) =>
-              `${FIELD_LABELS[field] || field}: ${text}`
+            return messages.map(
+              (text) => `${FIELD_LABELS[field] || field}: ${text}`,
             );
           })
           .join(" ");
@@ -128,130 +133,184 @@ function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f7f4] text-[#1f2925]">
+    <div className="flex min-h-screen flex-col bg-[#f7f8fa] text-[#252b33]">
       <Header />
 
-      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-8">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#758078]">
-            Final step
+      <main className="container-page flex-1 py-10 sm:py-14">
+        <PageHeader
+          title="Checkout"
+          subtitle="Enter your delivery address to complete your order."
+        />
+
+        {loading && items.length === 0 ? (
+          <p className="text-[14px] text-[#5f6770]" role="status">
+            Loading your order...
           </p>
-          <h1 className="m-0 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Checkout
-          </h1>
-        </div>
-
-        {items.length === 0 && !loading ? (
-          <section className="rounded-3xl border border-[#e7e8e3] bg-white px-6 py-12 text-center">
-            <h2 className="mb-2 text-xl font-semibold">Your cart is empty</h2>
-            <p className="mb-6 text-sm text-[#758078]">
-              Add a product before continuing to checkout.
-            </p>
-            <Link
-              to="/cart"
-              className="inline-flex rounded-full bg-[#294438] px-6 py-3 text-sm font-semibold text-white no-underline"
-            >
-              Return to cart
-            </Link>
-          </section>
+        ) : items.length === 0 && !loading ? (
+          <EmptyState
+            title="Your cart is empty"
+            description="Add a product before continuing to checkout."
+            action={
+              <ButtonLink to="/cart">Return to cart</ButtonLink>
+            }
+          />
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="rounded-3xl border border-[#e7e8e3] bg-white p-5 shadow-sm sm:p-7"
-            >
-              <h2 className="mb-6 text-lg font-semibold">Shipping information</h2>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <ShippingField
-                  name="shipping_name"
-                  label="Full name"
-                  value={form.shipping_name}
-                  error={errors.shipping_name}
-                  onChange={handleChange}
-                  className="sm:col-span-2"
-                />
-                <ShippingField
-                  name="shipping_phone"
-                  label="Phone number"
-                  value={form.shipping_phone}
-                  error={errors.shipping_phone}
-                  onChange={handleChange}
-                  inputMode="tel"
-                />
-                <ShippingField
-                  name="postal_code"
-                  label="Postal code"
-                  value={form.postal_code}
-                  error={errors.postal_code}
-                  onChange={handleChange}
-                />
-                <ShippingField
-                  name="shipping_address"
-                  label="Address"
-                  value={form.shipping_address}
-                  error={errors.shipping_address}
-                  onChange={handleChange}
-                  className="sm:col-span-2"
-                />
-                <ShippingField
-                  name="city"
-                  label="City"
-                  value={form.city}
-                  error={errors.city}
-                  onChange={handleChange}
-                />
-                <ShippingField
-                  name="state"
-                  label="State"
-                  value={form.state}
-                  error={errors.state}
-                  onChange={handleChange}
-                />
-              </div>
+          <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_310px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+            {/* Shipping Form */}
+            <form onSubmit={handleSubmit} noValidate className="min-w-0">
+              <Surface className="p-6 sm:p-8">
+                <div className="mb-6 border-b border-[#dce3ea] pb-4">
+                  <h2 className="m-0 text-[18px] font-semibold tracking-[-0.015em] text-[#252b33]">
+                    Shipping information
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[#78818b]">
+                    All fields are required for delivery.
+                  </p>
+                </div>
 
-              {submissionMessage && (
-                <p className="mt-5 text-sm text-[#8b6258]" role="alert">
-                  {submissionMessage}
-                </p>
-              )}
+                <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+                  <ShippingField
+                    name="shipping_name"
+                    label="Full name"
+                    value={form.shipping_name}
+                    error={errors.shipping_name}
+                    onChange={handleChange}
+                    autoComplete="name"
+                    className="sm:col-span-2"
+                  />
+                  <ShippingField
+                    name="shipping_phone"
+                    label="Phone number"
+                    value={form.shipping_phone}
+                    error={errors.shipping_phone}
+                    onChange={handleChange}
+                    inputMode="tel"
+                    autoComplete="tel"
+                  />
+                  <ShippingField
+                    name="postal_code"
+                    label="Postal code"
+                    value={form.postal_code}
+                    error={errors.postal_code}
+                    onChange={handleChange}
+                    autoComplete="postal-code"
+                  />
+                  <ShippingField
+                    name="shipping_address"
+                    label="Address"
+                    value={form.shipping_address}
+                    error={errors.shipping_address}
+                    onChange={handleChange}
+                    autoComplete="street-address"
+                    className="sm:col-span-2"
+                  />
+                  <ShippingField
+                    name="city"
+                    label="City"
+                    value={form.city}
+                    error={errors.city}
+                    onChange={handleChange}
+                    autoComplete="address-level2"
+                  />
+                  <ShippingField
+                    name="state"
+                    label="State"
+                    value={form.state}
+                    error={errors.state}
+                    onChange={handleChange}
+                    autoComplete="address-level1"
+                  />
+                </div>
 
-              <button
-                type="submit"
-                disabled={items.length === 0 || isSubmitting}
-                className="mt-6 w-full rounded-full bg-[#294438] px-5 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isSubmitting ? "Placing order..." : "Place order"}
-              </button>
+                {submissionMessage && (
+                  <Notice tone="error" className="mt-6">
+                    {submissionMessage}
+                  </Notice>
+                )}
+
+                <div className="mt-8 flex flex-col gap-4 border-t border-[#dce3ea] pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <Link
+                    to="/cart"
+                    className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5f6770] no-underline transition-colors hover:text-[#2563eb]"
+                  >
+                    <span aria-hidden="true">&larr;</span>
+                    <span>Return to cart</span>
+                  </Link>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={items.length === 0 || isSubmitting}
+                    className="w-full sm:w-auto sm:min-w-[190px]"
+                  >
+                    {isSubmitting ? "Placing order..." : "Place order"}
+                  </Button>
+                </div>
+              </Surface>
             </form>
 
-            <aside className="rounded-3xl border border-[#e7e8e3] bg-white p-5 shadow-sm sm:p-7">
-              <h2 className="mb-5 text-lg font-semibold">Order summary</h2>
-              <ul className="m-0 mb-5 list-none divide-y divide-[#eceee9] p-0">
+            {/* Order Summary */}
+            <Surface elevated className="p-6 lg:sticky lg:top-24">
+              <div className="flex items-baseline justify-between gap-4 border-b border-[#dce3ea] pb-4">
+                <h2 className="m-0 text-[18px] font-semibold tracking-[-0.015em] text-[#252b33]">
+                  Order summary
+                </h2>
+                <Link
+                  to="/cart"
+                  className="text-[13px] font-medium text-[#2563eb] no-underline hover:underline"
+                >
+                  Edit
+                </Link>
+              </div>
+
+              <ul className="m-0 list-none divide-y divide-[#dce3ea] p-0">
                 {items.map((item) => (
-                  <li key={item.id} className="py-4">
-                    <div className="flex justify-between gap-4">
-                      <div>
-                        <p className="font-semibold">{item.product.name}</p>
-                        <p className="mt-1 text-xs text-[#758078]">
-                          {item.quantity} × {currency.format(Number(item.product.price))}
-                        </p>
-                      </div>
-                      <p className="font-semibold">
-                        {currency.format(Number(item.line_total))}
+                  <li key={item.id} className="flex items-start gap-3.5 py-4">
+                    <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-[#dce3ea] bg-[#f7f8fa]">
+                      {item.product.image ? (
+                        <img
+                          src={item.product.image}
+                          alt={item.product.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[10px] font-semibold tracking-[0.12em] text-[#78818b]">
+                          AU
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-medium text-[#252b33]">
+                        {item.product.name}
+                      </p>
+                      <p className="tabular mt-1 text-[12px] text-[#78818b]">
+                        Qty {item.quantity} &times;{" "}
+                        {formatCurrency(item.product.price)}
                       </p>
                     </div>
+
+                    <p className="tabular shrink-0 text-right text-[14px] font-medium text-[#252b33]">
+                      {formatCurrency(item.line_total)}
+                    </p>
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t border-[#eceee9] pt-5">
-                <span className="font-semibold">Subtotal</span>
-                <span className="font-semibold">{currency.format(subtotal)}</span>
+
+              <div className="border-t border-[#dce3ea] pt-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-[14px] text-[#5f6770]">Subtotal</span>
+                  <span className="tabular text-[17px] font-semibold text-[#252b33]">
+                    {formatCurrency(subtotal)}
+                  </span>
+                </div>
               </div>
-            </aside>
+            </Surface>
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }
@@ -264,22 +323,34 @@ function ShippingField({
   onChange,
   className = "",
   inputMode,
+  autoComplete,
 }) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="mb-2 block text-sm font-semibold">
+      <label
+        htmlFor={name}
+        className="mb-1.5 block text-[13px] font-medium text-[#252b33]"
+      >
         {label}
       </label>
       <input
         id={name}
         name={name}
+        type="text"
         value={value}
         onChange={onChange}
         inputMode={inputMode}
-        className="w-full rounded-xl border border-[#dfe4dc] px-3.5 py-3 text-sm outline-none focus:border-[#294438]"
+        autoComplete={autoComplete}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className={fieldInputClasses(Boolean(error))}
       />
       {error && (
-        <p className="mt-1.5 text-xs text-[#8b6258]" role="alert">
+        <p
+          id={`${name}-error`}
+          className="mt-1.5 text-[12px] text-[#9b3b35]"
+          role="alert"
+        >
           {error}
         </p>
       )}

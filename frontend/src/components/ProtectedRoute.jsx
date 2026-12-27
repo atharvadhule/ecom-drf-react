@@ -7,7 +7,7 @@ function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-[#68746d]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f7f8fa] text-[14px] text-[#5f6770]">
         Checking authentication...
       </div>
     );

@@ -18,7 +18,7 @@ class CartView(APIView):
             user=request.user
         )
 
-        serializer = CartSerializer(cart)
+        serializer = CartSerializer(cart, context={"request": request})
 
         return Response(serializer.data)
 
@@ -79,7 +79,7 @@ class AddToCartView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        serializer = CartSerializer(cart)
+        serializer = CartSerializer(cart, context={"request": request})
 
         return Response(
             {
@@ -120,7 +120,7 @@ class CartItemDetailView(APIView):
         cart_item.quantity = quantity
         cart_item.save()
 
-        serializer = CartSerializer(cart_item.cart)
+        serializer = CartSerializer(cart_item.cart, context={"request": request})
 
         return Response(serializer.data)
 
@@ -139,7 +139,7 @@ class CartItemDetailView(APIView):
             user=request.user
         )
 
-        serializer = CartSerializer(cart)
+        serializer = CartSerializer(cart, context={"request": request})
 
         return Response(
             serializer.data,
