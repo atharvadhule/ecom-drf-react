@@ -2,15 +2,26 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
+from django.conf import settings
 from .serializers import RegisterSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from django.views.decorators.csrf import csrf_protect
+from django.utils.decorators import method_decorator
 
-
+def set_refresh_cookie(response, token):
+    response.set_cookie(
+        key="refresh_token",
+        value=token,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax" if settings.DEBUG else "None",
+        max_age=86400,
+        path="/api/auth/",
+    )
+@method_decorator(csrf_protect, name="dispatch")
 class CustomLoginView(TokenObtainPairView):
 
     def post(self, request, *args, **kwargs):
@@ -21,20 +32,13 @@ class CustomLoginView(TokenObtainPairView):
             refresh_token = response.data["refresh"]
             response.data['username'] = request.data.get('username')  
 
-            response.set_cookie(
-                key="refresh_token",
-                value=refresh_token,
-                httponly=True,
-                secure=False,
-                samesite="Lax",
-                max_age=86400,
-                path="/api/auth/",
-            )
+            set_refresh_cookie(response, refresh_token)
+
             response.data.pop("refresh")
         return response
 
 
-
+@method_decorator(csrf_protect, name="dispatch")
 class CustomRefreshView(APIView):
 
     permission_classes = [AllowAny]
@@ -58,15 +62,7 @@ class CustomRefreshView(APIView):
 
             rotated_refresh = serializer.validated_data.get("refresh")
             if rotated_refresh:
-                response.set_cookie(
-                    key="refresh_token",
-                    value=str(rotated_refresh),
-                    httponly=True,
-                    secure=False,
-                    samesite="Lax",
-                    max_age=86400,
-                    path="/api/auth/",
-                )
+                set_refresh_cookie(response, str(rotated_refresh))
 
             return response
 
@@ -109,7 +105,7 @@ class CurrentUserView(APIView):
             "email": user.email,
         })
 
-
+@method_decorator(csrf_protect, name="dispatch")
 class LogoutView(APIView):
     permission_classes = [AllowAny]
 
@@ -130,7 +126,7 @@ class LogoutView(APIView):
         response.delete_cookie(
             "refresh_token",
             path="/api/auth/",
-            samesite="Lax"
+            samesite="Lax" if settings.DEBUG else "None",
         )
 
         return response

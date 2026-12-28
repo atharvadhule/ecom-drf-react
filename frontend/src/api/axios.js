@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://localhost:8000/api/",
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/",
     headers: {
         "Content-Type": "application/json",
     },
@@ -31,6 +31,8 @@ export function setOnLogout(callback) {
     onLogout = callback;
 }
 
+let refreshPromise = null;
+
 api.interceptors.request.use(
     (config) => {
         if (accessToken) {
@@ -40,41 +42,79 @@ api.interceptors.request.use(
         return config;
     }
 );
+
 api.interceptors.response.use(
     (response) => {
         return response;
     },
-    (error) => {
+
+    async (error) => {
+        const originalRequest = error.config;
+
+        // Authentication endpoints should not trigger token refresh.
+        const authEndpoints = [
+            "auth/login/",
+            "auth/refresh/",
+            "auth/logout/",
+        ];
+
+        const isAuthEndpoint = authEndpoints.includes(originalRequest?.url);
+
+        // Check whether this request is eligible for token refresh.
         if (
-            error.response &&
-            error.response.status === 401 &&
-            error.config &&
-            accessToken &&
-            error.config.url !== "auth/refresh/" &&
-            error.config.url !== "auth/logout/" &&
-            !error.config._retry
+            error.response?.status !== 401 ||
+            !originalRequest ||
+            !accessToken ||
+            isAuthEndpoint ||
+            originalRequest._retry
         ) {
-            error.config._retry = true;
-
-            return api.post("auth/refresh/")
-                .then((response) => {
-                    const newToken = response.data.access;  
-                    setAuthToken(newToken);
-                    onTokenRefresh?.(newToken);
-                    error.config.headers.Authorization =
-                        `Bearer ${newToken}`;
-
-                    return api.request(error.config);
-                })
-                .catch((refreshError) => {
-                    setAuthToken(null);
-                    onTokenRefresh?.(null);
-                    onLogout?.();
-
-                    return Promise.reject(refreshError);
-                });
+            return Promise.reject(error);
         }
-        return Promise.reject(error);
+
+        // Mark this request as already retried.
+        originalRequest._retry = true;
+
+        try {
+            // Start a refresh request only if one isn't already running.
+            if (!refreshPromise) {
+                refreshPromise = api.post("auth/refresh/")
+                    .then((response) => {
+                        const newToken = response.data.access;
+
+                        // Update the token in Axios and React.
+                        setAuthToken(newToken);
+                        onTokenRefresh?.(newToken);
+
+                        return newToken;
+                    })
+                    .catch((refreshError) => {
+                        // Refresh failed: clear authentication.
+                        setAuthToken(null);
+                        onTokenRefresh?.(null);
+                        onLogout?.();
+
+                        throw refreshError;
+                    })
+                    .finally(() => {
+                        // Allow a future refresh request.
+                        refreshPromise = null;
+                    });
+            }
+
+            // Wait for the shared refresh request.
+            const newToken = await refreshPromise;
+
+            // Attach the new token to the original request.
+            originalRequest.headers = originalRequest.headers || {};
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
+            // Retry the original API request.
+            return api(originalRequest);
+
+        } catch (refreshError) {
+            return Promise.reject(refreshError);
+        }
     }
 );
+
 export default api;
