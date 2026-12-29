@@ -29,6 +29,7 @@ function Login() {
     setIsError(false);
     setMessage("Signing in...");
     try {
+      await api.get("auth/csrf/");
       const response = await api.post("auth/login/", {
         username: username,
         password: password,

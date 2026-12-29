@@ -1,29 +1,30 @@
-backend/db.sqlite3
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
 venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
+# Django
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
 
-
-frontend/logs
-frontend/*.log
-frontend/npm-debug.log*
-frontend/yarn-debug.log*
-frontend/yarn-error.log*
-frontend/pnpm-debug.log*
-frontend/lerna-debug.log*
-
-frontend/node_modules
-frontend/dist
-frontend/dist-ssr
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
 frontend/*.local
 
-frontend/.vscode/*
-frontend/!.vscode/extensions.json
-frontend/.idea
-frontend/.DS_Store
-frontend/*.suo
-frontend/*.ntvs*
-frontend/*.njsproj
-frontend/*.sln
-frontend/*.sw?
+# IDE
+.vscode/
+.idea/
 
-.env
+# OS
+.DS_Store
+Thumbs.db

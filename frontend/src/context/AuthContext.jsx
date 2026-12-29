@@ -47,25 +47,33 @@ async function logout() {
 
 
   useEffect(() => {
-    async function checkAuth() {
-      try {
-        const response = await api.post("auth/refresh/");
-        // setAccessToken(response.data.access);
-        const newToken = response.data.access;
-        setAccessToken(newToken);
-        setAuthToken(newToken);
-        const userResponse = await api.get("auth/me/");
-        setUser(userResponse.data);
-      } catch (error) {
-        if (error.response?.status !== 401) {
-          console.error(error);
-        }
-        setUser(null);
-        setAccessToken(null);
-      } finally {
-        setLoading(false);
-      }
+async function checkAuth() {
+  try {
+    // First, obtain the CSRF cookie
+    await api.get("auth/csrf/");
+
+    // Then, refresh the access token
+    const response = await api.post("auth/refresh/");
+
+    const newToken = response.data.access;
+    setAccessToken(newToken);
+    setAuthToken(newToken);
+
+    const userResponse = await api.get("auth/me/");
+    setUser(userResponse.data);
+
+  } catch (error) {
+    if (error.response?.status !== 401) {
+      console.error(error);
     }
+
+    setUser(null);
+    setAccessToken(null);
+
+  } finally {
+    setLoading(false);
+  }
+}
     checkAuth();
   }, []);
 

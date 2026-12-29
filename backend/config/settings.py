@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -23,28 +24,59 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-local-development-only",
-)
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
-
-
-if not DEBUG and SECRET_KEY == "django-insecure-local-development-only":
+DJANGO_ENVIRONMENT = os.getenv("DJANGO_ENVIRONMENT", "development").lower()
+if DJANGO_ENVIRONMENT not in {"development", "production"}:
     raise ImproperlyConfigured(
-        "DJANGO_SECRET_KEY must be configured in production."
+        "DJANGO_ENVIRONMENT must be either 'development' or 'production'."
     )
+
+IS_PRODUCTION = DJANGO_ENVIRONMENT == "production"
+
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    normalized = value.strip().lower()
+    if normalized not in {"true", "false", "1", "0"}:
+        raise ImproperlyConfigured(f"{name} must be 'true' or 'false'.")
+    return normalized in {"true", "1"}
+
+
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
+if IS_PRODUCTION:
+    if not SECRET_KEY or SECRET_KEY == "django-insecure-local-development-only":
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be configured in production."
+        )
+    if len(SECRET_KEY) < 50:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must contain at least 50 characters in production."
+        )
+else:
+    SECRET_KEY = SECRET_KEY or "django-insecure-local-development-only"
+
+DEBUG = env_bool("DJANGO_DEBUG", default=not IS_PRODUCTION)
+if IS_PRODUCTION and DEBUG:
+    raise ImproperlyConfigured(
+        "DJANGO_DEBUG must be false when DJANGO_ENVIRONMENT=production."
+    )
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1",
+        "localhost,127.0.0.1" if not IS_PRODUCTION else "",
     ).split(",")
     if host.strip()
 ]
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.getenv("RENDER_EXTERNAL_HOSTNAME").strip())
+
+if IS_PRODUCTION:
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured(
+            "DJANGO_ALLOWED_HOSTS must contain the deployed backend host in production."
+        )
 # Application definition
 
 INSTALLED_APPS = [
@@ -98,14 +130,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if IS_PRODUCTION:
+    if not DATABASE_URL:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must be configured in production."
+        )
+    database_scheme = urlparse(DATABASE_URL).scheme.lower()
+    if database_scheme not in {"postgres", "postgresql"}:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must use PostgreSQL in production."
+        )
+
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        ssl_require=not DEBUG,
+        ssl_require=IS_PRODUCTION,
     )
 }
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -153,16 +197,12 @@ STORAGES = {
 }
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
@@ -181,6 +221,16 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+if IS_PRODUCTION:
+    if not CORS_ALLOWED_ORIGINS or "*" in CORS_ALLOWED_ORIGINS:
+        raise ImproperlyConfigured(
+            "CORS_ALLOWED_ORIGINS must contain exact frontend origins in production."
+        )
+    if not CSRF_TRUSTED_ORIGINS:
+        raise ImproperlyConfigured(
+            "CSRF_TRUSTED_ORIGINS must contain exact frontend origins in production."
+        )
 
 CORS_ALLOW_CREDENTIALS = True
 
@@ -203,16 +253,32 @@ SIMPLE_JWT = {
 
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False
 
-if not DEBUG:
+if IS_PRODUCTION:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_REFERRER_POLICY = "same-origin"
+    SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
-REFRESH_COOKIE_SECURE = not DEBUG
+REFRESH_COOKIE_SECURE = IS_PRODUCTION
 REFRESH_COOKIE_SAMESITE = os.getenv(
     "REFRESH_COOKIE_SAMESITE",
-    "Lax",
+    "Lax" if not IS_PRODUCTION else "None",
+)
+REFRESH_COOKIE_MAX_AGE = int(
+    os.getenv(
+        "REFRESH_COOKIE_MAX_AGE",
+        str(int(SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())),
+    )
+)
+CSRF_COOKIE_SAMESITE = os.getenv(
+    "CSRF_COOKIE_SAMESITE",
+    "Lax" if not IS_PRODUCTION else "None",
 )

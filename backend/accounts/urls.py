@@ -5,7 +5,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from accounts.views import CurrentUserView, CustomLoginView, RegisterView
+from accounts.views import CurrentUserView, CustomLoginView, RegisterView, csrf_cookie
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
@@ -13,4 +13,5 @@ urlpatterns = [
     path("refresh/", CustomRefreshView.as_view(), name="token_refresh"),
     path('me/', CurrentUserView.as_view(), name='current_user'),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("csrf/", csrf_cookie, name="csrf_cookie"),
 ]

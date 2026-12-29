@@ -6,6 +6,9 @@ const api = axios.create({
         "Content-Type": "application/json",
     },
     withCredentials: true,
+    xsrfCookieName: "csrftoken",
+    xsrfHeaderName: "X-CSRFToken",
+    withXSRFToken: true,
 });
 
 // har baar hame access token ko manually set karna padega, isliye hum ek variable banate hain jisme access token store hoga
@@ -32,13 +35,23 @@ export function setOnLogout(callback) {
 }
 
 let refreshPromise = null;
+function getCSRFToken() {
+    const cookie = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("csrftoken="));
 
+    return cookie ? decodeURIComponent(cookie.split("=")[1]) : null;
+}
 api.interceptors.request.use(
     (config) => {
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;
         }
 
+        const csrfToken = getCSRFToken();
+        if (csrfToken) {
+            config.headers["X-CSRFToken"] = csrfToken;
+        }
         return config;
     }
 );

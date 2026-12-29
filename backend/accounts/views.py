@@ -10,17 +10,36 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from django.views.decorators.csrf import csrf_protect
 from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.http import JsonResponse
 
 def set_refresh_cookie(response, token):
     response.set_cookie(
         key="refresh_token",
         value=token,
         httponly=True,
-        secure=not settings.DEBUG,
-        samesite="Lax" if settings.DEBUG else "None",
-        max_age=86400,
+        secure=settings.REFRESH_COOKIE_SECURE,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
+        max_age=settings.REFRESH_COOKIE_MAX_AGE,
         path="/api/auth/",
     )
+
+def delete_refresh_cookie(response):
+    response.set_cookie(
+        key="refresh_token",
+        value="",
+        httponly=True,
+        secure=settings.REFRESH_COOKIE_SECURE,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
+        max_age=0,
+        expires="Thu, 01 Jan 1970 00:00:00 GMT",
+        path="/api/auth/",
+    )
+
+@ensure_csrf_cookie
+def csrf_cookie(request):
+    return JsonResponse({"message": "CSRF cookie set."})
+
 @method_decorator(csrf_protect, name="dispatch")
 class CustomLoginView(TokenObtainPairView):
 
@@ -123,10 +142,6 @@ class LogoutView(APIView):
             {"message": "Logged out successfully."}
         )
 
-        response.delete_cookie(
-            "refresh_token",
-            path="/api/auth/",
-            samesite="Lax" if settings.DEBUG else "None",
-        )
+        delete_refresh_cookie(response)
 
         return response

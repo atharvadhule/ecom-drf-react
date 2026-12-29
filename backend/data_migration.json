@@ -1,0 +1,779 @@
+[
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$5wrNfPUEjiBAnSi5O3i1Re$OQSDS4jHbRmw5eM99flcJmQuTIu0oDvS4ppRUv7tevY=",
+    "last_login": "2026-10-26T12:24:06.781Z",
+    "is_superuser": true,
+    "username": "asd",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-10-07T19:24:29.621Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$CeGre2L6InRW6MaKxYacqI$nAn/TjCuUiOeMqB7V4WGBeJs3sUj+nJ0WKUt1CmSAVM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "testuser",
+    "first_name": "",
+    "last_name": "",
+    "email": "test@example.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-06T18:31:30.830Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$1iGD8Ee8WqCn5IZD9v1OYy$6nAZwyOAGnd444PwK45xpnrj9smHvUN4vdZHrUbLzyY=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "testuser1",
+    "first_name": "",
+    "last_name": "",
+    "email": "tes1t@example.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-06T18:31:44.900Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$FlNGSOGznA6NyXRRdEDJ79$xiCsZFki10e1tvsRodQqwdNeHBLBPziGuQEDZYzyTS4=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "muk",
+    "first_name": "",
+    "last_name": "",
+    "email": "asd@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-26T18:00:48.008Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Pa63na2mJhHAaP7fHBaM2q$IBHRvOAX7eB4ZfNGs9y/Z2cXvEBwkI3+al9xv97Du2c=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "subhash",
+    "first_name": "",
+    "last_name": "",
+    "email": "asd1@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-27T07:55:55.998Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$8Pxuow6SVvXYB3KPe3JmWF$5z9RpPkixwCSEA0bGxw7AzGf3SA/cAZdLK8fbIit9Tc=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "Devam beta",
+    "first_name": "",
+    "last_name": "",
+    "email": "devamhaibeta@gamil.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-27T08:26:10.816Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "products.product",
+  "pk": 1,
+  "fields": {
+    "name": "Wireless Headphones",
+    "description": "Over-ear Bluetooth headphones with noise cancellation.",
+    "stock": 0,
+    "category": "Electronics",
+    "price": "100.00",
+    "image": "products/517IjMoBkWL.webp"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 2,
+  "fields": {
+    "name": "Ceramic Coffee Mug",
+    "description": "Reusable 350 ml ceramic mug.",
+    "stock": 25,
+    "category": "Home & Kitchen",
+    "price": "500.00",
+    "image": "products/image_aWsNhGa.png"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 3,
+  "fields": {
+    "name": "Biscut",
+    "description": "Mast hai ekdum",
+    "stock": 8,
+    "category": "Food",
+    "price": "200.00",
+    "image": "products/biscuit-isolated-white-background_533856-7373.webp"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 4,
+  "fields": {
+    "name": "Mechanical Keyboard",
+    "description": "Compact wired mechanical keyboard with tactile keys.",
+    "stock": 18,
+    "category": "Electronics",
+    "price": "79.99",
+    "image": "products/mechanical-keyboard.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 5,
+  "fields": {
+    "name": "Smartwatch",
+    "description": "Fitness smartwatch with activity and notification tracking.",
+    "stock": 12,
+    "category": "Electronics",
+    "price": "129.99",
+    "image": "products/smartwatch.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 6,
+  "fields": {
+    "name": "Desk Lamp",
+    "description": "Adjustable LED desk lamp for focused everyday lighting.",
+    "stock": 19,
+    "category": "Home & Kitchen",
+    "price": "34.99",
+    "image": "products/desk-lamp.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 7,
+  "fields": {
+    "name": "Reusable Water Bottle",
+    "description": "Insulated stainless-steel bottle that holds 750 ml.",
+    "stock": 30,
+    "category": "Sports",
+    "price": "24.99",
+    "image": "products/water-bottle.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 8,
+  "fields": {
+    "name": "Canvas Backpack",
+    "description": "Durable everyday backpack with a padded laptop compartment.",
+    "stock": 15,
+    "category": "Accessories",
+    "price": "49.99",
+    "image": "products/canvas-backpack.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 9,
+  "fields": {
+    "name": "Cotton T-Shirt",
+    "description": "Comfortable 100% cotton crew-neck T-shirt.",
+    "stock": 40,
+    "category": "Clothing",
+    "price": "19.99",
+    "image": "products/cotton-tshirt.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 10,
+  "fields": {
+    "name": "A5 Notebook",
+    "description": "Hardcover ruled notebook with 200 pages.",
+    "stock": 25,
+    "category": "Office",
+    "price": "9.99",
+    "image": "products/a5-notebook.jpg"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 11,
+  "fields": {
+    "name": "Chocolate Cookies",
+    "description": "Crunchy chocolate chip cookies in a resealable pack.",
+    "stock": 34,
+    "category": "Food",
+    "price": "6.99",
+    "image": "products/chocolate-cookies.jpg"
+  }
+},
+{
+  "model": "cart.cart",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-20T13:26:10.993Z",
+    "updated_at": "2026-12-20T13:26:10.993Z"
+  }
+},
+{
+  "model": "cart.cart",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "muk"
+    ],
+    "created_at": "2026-12-26T18:00:58.334Z",
+    "updated_at": "2026-12-26T18:00:58.334Z"
+  }
+},
+{
+  "model": "cart.cart",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "subhash"
+    ],
+    "created_at": "2026-12-27T07:56:04.176Z",
+    "updated_at": "2026-12-27T07:56:04.176Z"
+  }
+},
+{
+  "model": "cart.cart",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "Devam beta"
+    ],
+    "created_at": "2026-12-27T08:26:22.578Z",
+    "updated_at": "2026-12-27T08:26:22.578Z"
+  }
+},
+{
+  "model": "cart.cartitem",
+  "pk": 24,
+  "fields": {
+    "cart": 4,
+    "product": 1,
+    "quantity": 1
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-26T13:30:21.252Z",
+    "updated_at": "2026-12-26T13:30:21.252Z",
+    "status": "pending",
+    "subtotal": "7300.00",
+    "total": "7300.00",
+    "shipping_name": "Test User",
+    "shipping_phone": "9876543210",
+    "shipping_address": "123 Test Street",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "postal_code": "400001"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-26T13:32:00.435Z",
+    "updated_at": "2026-12-26T13:32:00.435Z",
+    "status": "pending",
+    "subtotal": "2500.00",
+    "total": "2500.00",
+    "shipping_name": "Test User",
+    "shipping_phone": "9876543210",
+    "shipping_address": "123 Test Street",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "postal_code": "400001"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-26T15:38:57.011Z",
+    "updated_at": "2026-12-26T15:38:57.011Z",
+    "status": "pending",
+    "subtotal": "1700.00",
+    "total": "1700.00",
+    "shipping_name": "Test User",
+    "shipping_phone": "9876543210",
+    "shipping_address": "123 Test Street",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "postal_code": "400001"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-26T15:58:59.793Z",
+    "updated_at": "2026-12-26T15:58:59.793Z",
+    "status": "pending",
+    "subtotal": "2000.00",
+    "total": "2000.00",
+    "shipping_name": "asd",
+    "shipping_phone": "9325570804",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-26T16:09:35.470Z",
+    "updated_at": "2026-12-26T16:09:35.470Z",
+    "status": "pending",
+    "subtotal": "3000.00",
+    "total": "3000.00",
+    "shipping_name": "asd",
+    "shipping_phone": "9325570804",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 6,
+  "fields": {
+    "user": [
+      "muk"
+    ],
+    "created_at": "2026-12-27T07:50:14.307Z",
+    "updated_at": "2026-12-27T07:50:14.307Z",
+    "status": "pending",
+    "subtotal": "500.00",
+    "total": "500.00",
+    "shipping_name": "Muskna",
+    "shipping_phone": "9325570804",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 7,
+  "fields": {
+    "user": [
+      "subhash"
+    ],
+    "created_at": "2026-12-27T07:56:38.034Z",
+    "updated_at": "2026-12-27T07:56:38.034Z",
+    "status": "pending",
+    "subtotal": "1300.00",
+    "total": "1300.00",
+    "shipping_name": "asd",
+    "shipping_phone": "9325570878",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 8,
+  "fields": {
+    "user": [
+      "Devam beta"
+    ],
+    "created_at": "2026-12-27T08:27:06.431Z",
+    "updated_at": "2026-12-27T08:27:06.432Z",
+    "status": "pending",
+    "subtotal": "206.99",
+    "total": "206.99",
+    "shipping_name": "Devam Beta",
+    "shipping_phone": "4564564567",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 9,
+  "fields": {
+    "user": [
+      "Devam beta"
+    ],
+    "created_at": "2026-12-27T08:27:35.103Z",
+    "updated_at": "2026-12-27T08:27:35.103Z",
+    "status": "pending",
+    "subtotal": "100.00",
+    "total": "100.00",
+    "shipping_name": "Devam Beta",
+    "shipping_phone": "9325570878",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 10,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-27T08:56:32.680Z",
+    "updated_at": "2026-12-27T08:56:32.680Z",
+    "status": "pending",
+    "subtotal": "2134.99",
+    "total": "2134.99",
+    "shipping_name": "asd",
+    "shipping_phone": "9325570804",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 11,
+  "fields": {
+    "user": [
+      "testuser"
+    ],
+    "created_at": "2026-12-27T13:35:53.228Z",
+    "updated_at": "2026-12-27T13:35:53.228Z",
+    "status": "pending",
+    "subtotal": "2200.00",
+    "total": "2200.00",
+    "shipping_name": "Muskna",
+    "shipping_phone": "9325570804",
+    "shipping_address": "virar",
+    "city": "Mumbai",
+    "state": "mh",
+    "postal_code": "123546"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 12,
+    "price": "500.00",
+    "line_total": "6000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 1,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 1,
+    "price": "500.00",
+    "line_total": "500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 1,
+    "product": 3,
+    "product_name": "Biscut",
+    "quantity": 4,
+    "price": "200.00",
+    "line_total": "800.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 2,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 3,
+    "price": "500.00",
+    "line_total": "1500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 5,
+  "fields": {
+    "order": 2,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 2,
+    "price": "500.00",
+    "line_total": "1000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 6,
+  "fields": {
+    "order": 3,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "500.00",
+    "line_total": "500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 7,
+  "fields": {
+    "order": 3,
+    "product": 3,
+    "product_name": "Biscut",
+    "quantity": 6,
+    "price": "200.00",
+    "line_total": "1200.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 8,
+  "fields": {
+    "order": 4,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "500.00",
+    "line_total": "500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 9,
+  "fields": {
+    "order": 4,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 3,
+    "price": "500.00",
+    "line_total": "1500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 10,
+  "fields": {
+    "order": 5,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 6,
+    "price": "500.00",
+    "line_total": "3000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 11,
+  "fields": {
+    "order": 6,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "500.00",
+    "line_total": "500.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 12,
+  "fields": {
+    "order": 7,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "100.00",
+    "line_total": "100.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 13,
+  "fields": {
+    "order": 7,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 2,
+    "price": "500.00",
+    "line_total": "1000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 14,
+  "fields": {
+    "order": 7,
+    "product": 3,
+    "product_name": "Biscut",
+    "quantity": 1,
+    "price": "200.00",
+    "line_total": "200.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 15,
+  "fields": {
+    "order": 8,
+    "product": 3,
+    "product_name": "Biscut",
+    "quantity": 1,
+    "price": "200.00",
+    "line_total": "200.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 16,
+  "fields": {
+    "order": 8,
+    "product": 11,
+    "product_name": "Chocolate Cookies",
+    "quantity": 1,
+    "price": "6.99",
+    "line_total": "6.99"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 17,
+  "fields": {
+    "order": 9,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "100.00",
+    "line_total": "100.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 18,
+  "fields": {
+    "order": 10,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 4,
+    "price": "500.00",
+    "line_total": "2000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 19,
+  "fields": {
+    "order": 10,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 1,
+    "price": "100.00",
+    "line_total": "100.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 20,
+  "fields": {
+    "order": 10,
+    "product": 6,
+    "product_name": "Desk Lamp",
+    "quantity": 1,
+    "price": "34.99",
+    "line_total": "34.99"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 21,
+  "fields": {
+    "order": 11,
+    "product": 1,
+    "product_name": "Wireless Headphones",
+    "quantity": 7,
+    "price": "100.00",
+    "line_total": "700.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 22,
+  "fields": {
+    "order": 11,
+    "product": 2,
+    "product_name": "Ceramic Coffee Mug",
+    "quantity": 3,
+    "price": "500.00",
+    "line_total": "1500.00"
+  }
+}
+]
