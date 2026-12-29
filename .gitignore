@@ -28,3 +28,14 @@ frontend/*.local
 # OS
 .DS_Store
 Thumbs.db
+
+# Node dependencies
+node_modules/
+
+# Python generated files
+**/__pycache__/
+*.py[cod]
+
+# Database backups
+backend/db_backup_before_postgres.sqlite3
+backend/postgres_products_backup.json
