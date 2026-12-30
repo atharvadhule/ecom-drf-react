@@ -282,3 +282,6 @@ CSRF_COOKIE_SAMESITE = os.getenv(
     "CSRF_COOKIE_SAMESITE",
     "Lax" if not IS_PRODUCTION else "None",
 )
+PRODUCT_IMAGE_BASE_URL = os.getenv(
+    "PRODUCT_IMAGE_BASE_URL", ""
+)
