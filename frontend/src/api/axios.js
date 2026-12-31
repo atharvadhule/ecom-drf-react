@@ -13,7 +13,7 @@ const api = axios.create({
 
 // har baar hame access token ko manually set karna padega, isliye hum ek variable banate hain jisme access token store hoga
 let accessToken = null;
-
+let csrfToken = null;
 export function setAuthToken(token) {
     accessToken = token;
 }
@@ -35,13 +35,7 @@ export function setOnLogout(callback) {
 }
 
 let refreshPromise = null;
-function getCSRFToken() {
-    const cookie = document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("csrftoken="));
 
-    return cookie ? decodeURIComponent(cookie.split("=")[1]) : null;
-}
 
 export function setCSRFToken(token) {
     csrfToken = token;
