@@ -1,8 +1,9 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import api, {
-    setAuthToken,
-    setOnTokenRefresh,
-    setOnLogout
+  setAuthToken,
+  setOnTokenRefresh,
+  setOnLogout,
+  setCSRFToken
 } from "../api/axios";
 // Holds authentication-related state that can be shared across the app.
 export const AuthContext = createContext(null);
@@ -33,47 +34,51 @@ export function AuthProvider({ children }) {
   }, []);
 
 
-async function logout() {
+  async function logout() {
     try {
-        await api.post("auth/logout/");
+      await api.post("auth/logout/");
     } catch (error) {
-        console.error("Logout API failed:", error);
+      console.error("Logout API failed:", error);
     } finally {
-        setUser(null);
-        setAccessToken(null);
-        setAuthToken(null);
+      setUser(null);
+      setAccessToken(null);
+      setAuthToken(null);
     }
-}
+  }
 
 
   useEffect(() => {
-async function checkAuth() {
-  try {
-    // First, obtain the CSRF cookie
-    await api.get("auth/csrf/");
+    async function checkAuth() {
+      try {
+        // First, obtain the CSRF cookie
+        // First, obtain the CSRF token from Django
+        const csrfResponse = await api.get("auth/csrf/");
 
-    // Then, refresh the access token
-    const response = await api.post("auth/refresh/");
+          // Store the token so Axios can attach it to future requests
+        setCSRFToken(csrfResponse.data.csrfToken);
 
-    const newToken = response.data.access;
-    setAccessToken(newToken);
-    setAuthToken(newToken);
+        // Then, refresh the access token
+        const response = await api.post("auth/refresh/");
 
-    const userResponse = await api.get("auth/me/");
-    setUser(userResponse.data);
+        const newToken = response.data.access;
+        setAccessToken(newToken);
+        setAuthToken(newToken);
 
-  } catch (error) {
-    if (error.response?.status !== 401) {
-      console.error(error);
+        const userResponse = await api.get("auth/me/");
+        setUser(userResponse.data);
+
+      } catch (error) {
+        if (error.response?.status !== 401) {
+          console.error(error);
+        }
+
+        setUser(null);
+        setAccessToken(null);
+
+      } finally {
+        setLoading(false);
+      }
     }
-
-    setUser(null);
-    setAccessToken(null);
-
-  } finally {
-    setLoading(false);
-  }
-}
     checkAuth();
   }, []);
 

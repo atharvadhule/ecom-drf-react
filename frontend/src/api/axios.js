@@ -42,13 +42,17 @@ function getCSRFToken() {
 
     return cookie ? decodeURIComponent(cookie.split("=")[1]) : null;
 }
+
+export function setCSRFToken(token) {
+    csrfToken = token;
+}
+
 api.interceptors.request.use(
     (config) => {
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;
         }
 
-        const csrfToken = getCSRFToken();
         if (csrfToken) {
             config.headers["X-CSRFToken"] = csrfToken;
         }

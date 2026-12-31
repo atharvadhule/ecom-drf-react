@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
+import  { setCSRFToken } from "../api/axios";
 import Footer from "../components/Footer";
 import {
   Button,
@@ -28,37 +29,42 @@ function Login() {
     setIsSubmitting(true);
     setIsError(false);
     setMessage("Signing in...");
-    try {
-      await api.get("auth/csrf/");
-      const response = await api.post("auth/login/", {
-        username: username,
-        password: password,
-      });
-      const accessToken = response.data.access;
-      setAccessToken(accessToken);
       try {
-        const userResponse = await api.get("auth/me/", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+        const csrfResponse = await api.get("auth/csrf/");
+
+        // Store token in Axios
+        setCSRFToken(csrfResponse.data.csrfToken);
+
+        // Now send login request
+        const response = await api.post("auth/login/", {
+          username: username,
+          password: password,
         });
-        setUser(userResponse.data);
-        navigate("/", { replace: true });
+        const accessToken = response.data.access;
+        setAccessToken(accessToken);
+        try {
+          const userResponse = await api.get("auth/me/", {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          });
+          setUser(userResponse.data);
+          navigate("/", { replace: true });
+        } catch (error) {
+          console.error(error);
+          setUser(null);
+          setAccessToken(null);
+          setIsError(true);
+          setMessage("Login failed. Please check your credentials and try again.");
+        }
       } catch (error) {
         console.error(error);
-        setUser(null);
-        setAccessToken(null);
         setIsError(true);
         setMessage("Login failed. Please check your credentials and try again.");
+      } finally {
+        setIsSubmitting(false);
       }
-    } catch (error) {
-      console.error(error);
-      setIsError(true);
-      setMessage("Login failed. Please check your credentials and try again.");
-    } finally {
-      setIsSubmitting(false);
     }
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f8fa] text-[#252b33]">
