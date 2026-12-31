@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.http import JsonResponse
+from django.middleware.csrf import get_token
 
 def set_refresh_cookie(response, token):
     response.set_cookie(
@@ -38,7 +39,10 @@ def delete_refresh_cookie(response):
 
 @ensure_csrf_cookie
 def csrf_cookie(request):
-    return JsonResponse({"message": "CSRF cookie set."})
+    return JsonResponse({
+        "message": "CSRF cookie set.",
+        "csrfToken": get_token(request),
+    })
 
 @method_decorator(csrf_protect, name="dispatch")
 class CustomLoginView(TokenObtainPairView):
